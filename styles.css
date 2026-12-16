@@ -1100,3 +1100,31 @@ p { margin: 0; }
 .gps-keys kbd { min-width: 30px; padding: 4px 7px; border-radius: 6px; background: #fff; color: #0B0918;
   font: 700 11px/1 var(--font-body); text-align: center; }
 .gps-keys a:hover span { color: #2DE2C8; }
+
+/* ---------- Language switch (EN / ES) ---------- */
+.lang-switch {
+  display: inline-flex; padding: 3px; gap: 2px; border-radius: 999px;
+  border: 1.5px solid var(--line); background: rgba(255,255,255,.5);
+}
+.lang-switch a {
+  display: inline-flex; align-items: center; justify-content: center;
+  min-width: 40px; height: 32px; padding: 0 10px; border-radius: 999px;
+  color: var(--forest); font-size: 13px; font-weight: 800; letter-spacing: .08em; text-decoration: none;
+  transition: background .2s ease, color .2s ease;
+}
+.lang-switch a:hover { background: rgba(20,69,122,.08); }
+.lang-switch a[aria-current="page"] { background: var(--forest); color: #fff; }
+@media (max-width: 960px) {
+  .lang-switch { margin-left: auto; }
+  .lang-switch + .nav-toggle { margin-left: 4px; }
+}
+
+/* ---------- Address bar (very top) ---------- */
+.top-address {
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  min-height: 34px; padding: 6px 16px;
+  background: var(--forest); color: #fff;
+  font-size: 13px; font-weight: 700; letter-spacing: .02em; text-decoration: none; text-align: center;
+}
+.top-address .icon { width: 15px; height: 15px; flex: none; fill: currentColor; }
+.top-address:hover span { text-decoration: underline; }

@@ -13,7 +13,17 @@
     5: [10, 19],
     6: [10, 19]
   };
-  var DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var ES = document.documentElement.lang === 'es';
+  var DAY_NAMES = ES
+    ? ['el domingo', 'el lunes', 'el martes', 'el miércoles', 'el jueves', 'el viernes', 'el sábado']
+    : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  var T = ES ? {
+    openUntil: 'Abierto ahora · hasta las ', opensToday: 'Abre hoy a las ', tomorrow: 'mañana',
+    closedOpens: 'Cerrado ahora · abre ', at: ' a las ', openNow: 'Abierto ahora', closed: 'Cerrado', closedNow: 'Cerrado ahora'
+  } : {
+    openUntil: 'Open now · until ', opensToday: 'Opens today at ', tomorrow: 'tomorrow',
+    closedOpens: 'Closed now · opens ', at: ' at ', openNow: 'Open now', closed: 'Closed', closedNow: 'Closed now'
+  };
 
   function salonNow() {
     var parts = new Intl.DateTimeFormat('en-US', {
@@ -34,16 +44,16 @@
     var now = salonNow();
     var today = HOURS[now.day];
     if (today && now.hour >= today[0] && now.hour < today[1]) {
-      return { open: true, text: 'Open now · until ' + fmt(today[1]) };
+      return { open: true, text: T.openUntil + fmt(today[1]) };
     }
     if (today && now.hour < today[0]) {
-      return { open: false, text: 'Opens today at ' + fmt(today[0]) };
+      return { open: false, text: T.opensToday + fmt(today[0]) };
     }
     for (var i = 1; i <= 7; i++) {
       var d = (now.day + i) % 7;
       if (HOURS[d]) {
-        var when = i === 1 ? 'tomorrow' : DAY_NAMES[d];
-        return { open: false, text: 'Closed now · opens ' + when + ' at ' + fmt(HOURS[d][0]), day: now.day };
+        var when = i === 1 ? T.tomorrow : DAY_NAMES[d];
+        return { open: false, text: T.closedOpens + when + T.at + fmt(HOURS[d][0]), day: now.day };
       }
     }
     return { open: false, text: '' };
@@ -72,8 +82,8 @@
       }
       if (hudStatus) {
         var s = openStatus();
-        hudStatus.textContent = s.open ? 'Open now' : 'Closed';
-        [].forEach.call(document.querySelectorAll('.gps-place [data-hud-status]'), function (el) { el.textContent = s.open ? 'Open now' : 'Closed now'; });
+        hudStatus.textContent = s.open ? T.openNow : T.closed;
+        [].forEach.call(document.querySelectorAll('.gps-place [data-hud-status]'), function (el) { el.textContent = s.open ? T.openNow : T.closedNow; });
         hudStatus.classList.toggle('is-open', s.open);
         hudStatus.classList.toggle('is-closed', !s.open);
       }
