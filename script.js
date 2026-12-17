@@ -412,7 +412,7 @@
 
     // The browser won't lazy-load photos it can't see yet, so start loading
     // all of them once the tour is about two screens away.
-    function loadPhotos() { scenes.forEach(function (sc) { sc.img.loading = 'eager'; }); }
+    function loadPhotos() { scenes.forEach(function (sc) { sc.img.loading = 'eager'; if (sc.img.decode) sc.img.decode().catch(function () {}); }); }
     if ('IntersectionObserver' in window) {
       var near = new IntersectionObserver(function (entries) {
         if (entries[0].isIntersecting) { loadPhotos(); near.disconnect(); }
@@ -532,7 +532,8 @@
         var hero = 1 + .32 * Math.pow((c + 1) / 2, 6) * (1 - st.fin);   // the front product steps up
         light = mix(light, .55 + .45 * (c + 1) / 2, st.fin);
         it.el.style.transform = 'rotateY(' + a.toFixed(2) + 'deg) translateZ(' + R2.toFixed(1) + 'px) rotateY(' + (-a + st.f * STEP).toFixed(2) + 'deg) rotateX(' + st.tilt.toFixed(2) + 'deg) scale(' + (st.zoom * hero).toFixed(3) + ') translate(-50%,-100%)';
-        it.el.style.filter = 'brightness(' + light.toFixed(3) + ')';
+        var lq = Math.round(light * 20) / 20;      // step of .05: repaint only when it visibly changes
+        if (it.lq !== lq) { it.lq = lq; it.el.style.filter = lq >= 1 ? '' : 'brightness(' + lq.toFixed(2) + ')'; }
         it.cap.style.opacity = (st.fin * clamp((c + .3) / .6)).toFixed(3);
       });
 
@@ -594,11 +595,19 @@
     window.addEventListener('scroll', kick, { passive: true });
     window.addEventListener('resize', function () { measure(); render(current || 0); kick(); });
     /* load the photos early so they are ready when the section arrives */
-    items.forEach(function (it) { it.img.loading = 'eager'; });
+    items.forEach(function (it) { it.img.loading = 'eager'; if (it.img.decode) it.img.decode().catch(function () {}); });
     measure(); kick();
   }
 
   /* ---------- Footer year ---------- */
   var year = document.querySelector('[data-year]');
   if (year) year.textContent = new Date().getFullYear();
+
+  /* ---------- Logo: jump straight back to the very top ---------- */
+  var brand = document.querySelector('.brand');
+  if (brand) brand.addEventListener('click', function (e) {
+    e.preventDefault();
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+    if (location.hash) history.replaceState(null, '', location.pathname + location.search);
+  });
 })();
